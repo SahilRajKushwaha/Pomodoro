@@ -1,0 +1,1117 @@
+/* ═══════════════════════════════════════════════════
+   PROMDORO — style.css
+   Terminal-inspired dark theme for JEE study sessions
+   ═══════════════════════════════════════════════════ */
+
+/* ─── 1. Design Tokens ─── */
+:root {
+  /* Dark palette */
+  --bg-primary:     #0a0e14;
+  --bg-secondary:   #111820;
+  --bg-card:        #151c26;
+  --bg-hover:       #1a2332;
+  --bg-input:       #0d1117;
+
+  /* Terminal accent colors */
+  --accent-green:   #00ff9c;
+  --accent-cyan:    #00e5ff;
+  --accent-amber:   #ffb347;
+  --accent-red:     #ff4d6a;
+  --accent-purple:  #b388ff;
+
+  /* Subject badge colors */
+  --physics-bg:     hsla(210, 100%, 60%, 0.15);
+  --physics-text:   #60a5fa;
+  --physics-border: hsla(210, 100%, 60%, 0.35);
+
+  --chemistry-bg:   hsla(150, 100%, 45%, 0.12);
+  --chemistry-text: #34d399;
+  --chemistry-border: hsla(150, 100%, 45%, 0.35);
+
+  --maths-bg:       hsla(280, 100%, 65%, 0.12);
+  --maths-text:     #c084fc;
+  --maths-border:   hsla(280, 100%, 65%, 0.35);
+
+  /* Text */
+  --text-primary:   #e6edf3;
+  --text-secondary: #8b949e;
+  --text-muted:     #484f58;
+
+  /* Borders */
+  --border:         #21262d;
+  --border-focus:   var(--accent-cyan);
+
+  /* Shadows */
+  --glow-green:     0 0 20px hsla(158, 100%, 50%, 0.25),
+                    0 0 60px hsla(158, 100%, 50%, 0.08);
+  --glow-cyan:      0 0 20px hsla(190, 100%, 50%, 0.2);
+  --glow-red:       0 0 20px hsla(348, 100%, 65%, 0.3);
+
+  /* Typography */
+  --font-mono:      'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+
+  /* Spacing */
+  --radius-sm:      6px;
+  --radius-md:      10px;
+  --radius-lg:      16px;
+
+  /* Animation */
+  --ease-out:       cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring:    cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  color-scheme: dark;
+}
+
+
+/* ─── 2. Reset & Base ─── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-mono);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100dvh;
+  line-height: 1.6;
+  overflow-x: hidden;
+
+  /* Subtle grid background */
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 60px 60px;
+  background-position: center;
+}
+
+/* Screen-reader only utility */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+
+/* ─── 3. CRT Scanline Overlay ─── */
+.scanline-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    hsla(0, 0%, 0%, 0.03) 2px,
+    hsla(0, 0%, 0%, 0.03) 4px
+  );
+}
+
+
+/* ─── 4. Dashboard Layout ─── */
+.dashboard {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  min-height: 100dvh;
+}
+
+
+/* ─── 5. Header ─── */
+.header {
+  text-align: center;
+  padding-bottom: 0.5rem;
+}
+
+.logo {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.logo-bracket {
+  color: var(--accent-cyan);
+  opacity: 0.7;
+}
+
+.logo-text {
+  background: linear-gradient(135deg, var(--accent-green), var(--accent-cyan));
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.tagline {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+  font-style: italic;
+}
+
+
+/* ─── 6. Timer Section ─── */
+.timer-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 2.5rem 2rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  position: relative;
+  overflow: hidden;
+
+  /* Subtle inner glow */
+  box-shadow:
+    inset 0 1px 0 hsla(0, 0%, 100%, 0.04),
+    0 4px 24px hsla(0, 0%, 0%, 0.4);
+}
+
+/* Ambient gradient behind the timer card */
+.timer-section::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(
+    circle at 50% 80%,
+    hsla(158, 100%, 50%, 0.04) 0%,
+    transparent 60%
+  );
+  pointer-events: none;
+}
+
+
+/* ── Status Indicator ── */
+.timer-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--text-secondary);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition: background 0.3s, box-shadow 0.3s;
+}
+
+.status-dot.running {
+  background: var(--accent-green);
+  box-shadow: 0 0 8px var(--accent-green);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.status-dot.paused {
+  background: var(--accent-amber);
+  box-shadow: 0 0 8px var(--accent-amber);
+}
+
+.status-dot.break {
+  background: var(--accent-cyan);
+  box-shadow: 0 0 8px var(--accent-cyan);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+
+/* ── Timer Display ── */
+.timer-display {
+  font-size: 6rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: var(--text-primary);
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 0 30px hsla(158, 100%, 50%, 0.15);
+  transition: text-shadow 0.4s;
+  user-select: none;
+}
+
+.timer-display.running {
+  text-shadow:
+    0 0 30px hsla(158, 100%, 50%, 0.25),
+    0 0 60px hsla(158, 100%, 50%, 0.08);
+}
+
+.timer-display.break-mode {
+  text-shadow:
+    0 0 30px hsla(190, 100%, 50%, 0.25),
+    0 0 60px hsla(190, 100%, 50%, 0.08);
+}
+
+.timer-colon {
+  animation: blink-colon 1s step-end infinite;
+}
+
+.timer-display.paused .timer-colon {
+  animation: blink-colon 0.6s step-end infinite;
+}
+
+@keyframes blink-colon {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+
+
+/* ── Progress Ring ── */
+.progress-container {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 260px;
+  height: 260px;
+  z-index: 0;
+  opacity: 0.4;
+}
+
+.progress-ring {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.progress-ring__bg {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 3;
+}
+
+.progress-ring__fill {
+  fill: none;
+  stroke: var(--accent-green);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 753.98; /* 2 * π * 120 */
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.5s var(--ease-out),
+              stroke 0.4s;
+}
+
+.progress-ring__fill.break-mode {
+  stroke: var(--accent-cyan);
+}
+
+
+/* ── Mode Buttons ── */
+.mode-buttons {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.btn {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.6rem 1.2rem;
+  cursor: pointer;
+  transition: all 0.2s var(--ease-out);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  outline: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    hsla(0, 0%, 100%, 0.05) 0%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.btn-icon {
+  font-size: 1em;
+  line-height: 1;
+}
+
+.btn-mode {
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+}
+
+.btn-mode:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  border-color: var(--text-muted);
+}
+
+.btn-mode.active {
+  background: hsla(158, 100%, 50%, 0.08);
+  color: var(--accent-green);
+  border-color: hsla(158, 100%, 50%, 0.3);
+  box-shadow: var(--glow-green);
+}
+
+.btn-mode.active.break {
+  background: hsla(190, 100%, 50%, 0.08);
+  color: var(--accent-cyan);
+  border-color: hsla(190, 100%, 50%, 0.3);
+  box-shadow: var(--glow-cyan);
+}
+
+
+/* ── Control Buttons ── */
+.control-buttons {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.btn-primary {
+  background: hsla(158, 100%, 50%, 0.12);
+  color: var(--accent-green);
+  border-color: hsla(158, 100%, 50%, 0.3);
+}
+
+.btn-primary:hover {
+  background: hsla(158, 100%, 50%, 0.2);
+  box-shadow: var(--glow-green);
+  transform: translateY(-1px);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-secondary {
+  background: var(--bg-secondary);
+  color: var(--accent-amber);
+  border-color: hsla(32, 100%, 65%, 0.25);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: hsla(32, 100%, 65%, 0.1);
+  box-shadow: 0 0 15px hsla(32, 100%, 65%, 0.15);
+  transform: translateY(-1px);
+}
+
+.btn-secondary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-secondary:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.btn-danger {
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  border-color: var(--border);
+}
+
+.btn-danger:hover {
+  background: hsla(348, 100%, 65%, 0.1);
+  color: var(--accent-red);
+  border-color: hsla(348, 100%, 65%, 0.3);
+  transform: translateY(-1px);
+}
+
+.btn-danger:active {
+  transform: translateY(0);
+}
+
+
+/* ── Session Counter ── */
+.session-counter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.session-count {
+  color: var(--accent-green);
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+
+/* ── Focus Tools Bar ── */
+.focus-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+  width: 100%;
+}
+
+.btn-tool {
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  padding: 0.4rem 0.8rem;
+}
+
+.btn-tool:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  border-color: var(--text-muted);
+}
+
+.btn-tool.active {
+  background: hsla(158, 100%, 50%, 0.08);
+  color: var(--accent-green);
+  border-color: hsla(158, 100%, 50%, 0.3);
+}
+
+
+/* ─── 7. Task Section ─── */
+.task-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  box-shadow:
+    inset 0 1px 0 hsla(0, 0%, 100%, 0.04),
+    0 4px 24px hsla(0, 0%, 0%, 0.4);
+}
+
+.section-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.title-prefix {
+  color: var(--accent-cyan);
+  font-weight: 400;
+}
+
+.task-count {
+  color: var(--text-muted);
+  font-weight: 400;
+  font-size: 0.85rem;
+}
+
+
+/* ── Task Form ── */
+.task-form {
+  width: 100%;
+}
+
+.input-row {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.task-input {
+  flex: 1 1 200px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  background: var(--bg-input);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.8rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.task-input::placeholder {
+  color: var(--text-muted);
+}
+
+.task-input:focus {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 0 3px hsla(190, 100%, 50%, 0.1);
+}
+
+.subject-select,
+.priority-select {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  background: var(--bg-input);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.8rem;
+  outline: none;
+  cursor: pointer;
+  flex: 0 0 auto;
+  min-width: 130px;
+  transition: border-color 0.2s;
+}
+
+.priority-select {
+  min-width: 80px;
+}
+
+.subject-select:focus,
+.priority-select:focus {
+  border-color: var(--accent-cyan);
+}
+
+.btn-add {
+  background: hsla(190, 100%, 50%, 0.1);
+  color: var(--accent-cyan);
+  border-color: hsla(190, 100%, 50%, 0.3);
+  flex: 0 0 auto;
+}
+
+.btn-add:hover {
+  background: hsla(190, 100%, 50%, 0.2);
+  box-shadow: var(--glow-cyan);
+  transform: translateY(-1px);
+}
+
+.btn-add:active {
+  transform: translateY(0);
+}
+
+
+/* ── Task List ── */
+.task-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: all 0.25s var(--ease-out);
+  animation: slide-in 0.3s var(--ease-spring) both;
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.97);
+  }
+}
+
+.task-item:hover {
+  background: var(--bg-hover);
+  border-color: var(--text-muted);
+}
+
+.task-item.completed {
+  opacity: 0.4;
+  border-color: transparent;
+}
+
+.task-item.completed .task-text {
+  text-decoration: line-through;
+  text-decoration-color: var(--text-muted);
+}
+
+/* Subject badge */
+.task-badge {
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  border: 1px solid;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.task-badge.physics {
+  background: var(--physics-bg);
+  color: var(--physics-text);
+  border-color: var(--physics-border);
+}
+
+.task-badge.chemistry {
+  background: var(--chemistry-bg);
+  color: var(--chemistry-text);
+  border-color: var(--chemistry-border);
+}
+
+.task-badge.maths {
+  background: var(--maths-bg);
+  color: var(--maths-text);
+  border-color: var(--maths-border);
+}
+
+/* Priority badge */
+.task-priority {
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.15rem 0.4rem;
+  border-radius: 3px;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.task-priority.p1 {
+  background: hsla(348, 100%, 65%, 0.15);
+  color: var(--accent-red);
+}
+
+.task-priority.p2 {
+  background: hsla(32, 100%, 65%, 0.12);
+  color: var(--accent-amber);
+}
+
+.task-priority.p3 {
+  background: hsla(158, 100%, 50%, 0.1);
+  color: var(--accent-green);
+}
+
+/* Task text */
+.task-text {
+  flex: 1;
+  font-size: 0.8rem;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+/* Task actions */
+.task-actions {
+  display: flex;
+  gap: 0.3rem;
+  flex-shrink: 0;
+}
+
+.btn-task {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.3rem 0.6rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--text-secondary);
+}
+
+.btn-task.done:hover {
+  background: hsla(158, 100%, 50%, 0.12);
+  color: var(--accent-green);
+  border-color: hsla(158, 100%, 50%, 0.3);
+}
+
+.btn-task.delete:hover {
+  background: hsla(348, 100%, 65%, 0.12);
+  color: var(--accent-red);
+  border-color: hsla(348, 100%, 65%, 0.3);
+}
+
+
+/* ── Empty State ── */
+.empty-state {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  display: none;
+}
+
+.empty-state.visible {
+  display: block;
+}
+
+.empty-icon {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+  opacity: 0.5;
+}
+
+
+/* ─── 8. Analytics Section ─── */
+.analytics-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  box-shadow:
+    inset 0 1px 0 hsla(0, 0%, 100%, 0.04),
+    0 4px 24px hsla(0, 0%, 0%, 0.4);
+}
+
+.analytics-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.analytics-card {
+  flex: 1 1 200px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+}
+
+.analytics-card-title {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 1rem;
+}
+
+
+/* ── Donut Chart (CSS conic-gradient) ── */
+.donut-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.donut-chart {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: conic-gradient(var(--text-muted) 0% 100%);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.donut-center {
+  position: absolute;
+  inset: 20px;
+  background: var(--bg-secondary);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.donut-total {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.donut-label {
+  font-size: 0.55rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.donut-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-secondary);
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.legend-dot.physics  { background: var(--physics-text); }
+.legend-dot.chemistry { background: var(--chemistry-text); }
+.legend-dot.maths    { background: var(--maths-text); }
+
+.legend-count {
+  color: var(--text-muted);
+  margin-left: auto;
+  font-size: 0.7rem;
+}
+
+
+/* ── Streak Counter ── */
+.streak-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.streak-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.streak-fire {
+  font-size: 2rem;
+  line-height: 1;
+  animation: flame-flicker 2s ease-in-out infinite alternate;
+}
+
+@keyframes flame-flicker {
+  0%   { transform: scale(1) rotate(-2deg); opacity: 0.8; }
+  50%  { transform: scale(1.1) rotate(2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-1deg); opacity: 0.9; }
+}
+
+.streak-number {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--accent-amber);
+  line-height: 1;
+  text-shadow: 0 0 20px hsla(32, 100%, 65%, 0.3);
+}
+
+.streak-unit {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+
+/* ── Heatmap ── */
+.heatmap-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 16px);
+  gap: 3px;
+  justify-content: center;
+}
+
+.heatmap-cell {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.heatmap-cell:hover {
+  transform: scale(1.3);
+  box-shadow: 0 0 6px hsla(158, 100%, 50%, 0.3);
+}
+
+.heatmap-cell[data-level="0"] { background: var(--border); }
+.heatmap-cell[data-level="1"] { background: hsla(158, 100%, 50%, 0.2); }
+.heatmap-cell[data-level="2"] { background: hsla(158, 100%, 50%, 0.4); }
+.heatmap-cell[data-level="3"] { background: hsla(158, 100%, 50%, 0.65); }
+.heatmap-cell[data-level="4"] { background: var(--accent-green); }
+
+.heatmap-legend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.heatmap-legend-label {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  margin: 0 4px;
+}
+
+.heatmap-legend .heatmap-cell {
+  width: 12px;
+  height: 12px;
+}
+
+
+/* ─── 9. Footer ─── */
+.footer {
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+}
+
+
+/* ─── 9. Animations & Accessibility ─── */
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* ─── 10. Responsive Design ─── */
+
+/* Tablets & small screens */
+@media (max-width: 640px) {
+  .dashboard {
+    padding: 1.25rem 1rem;
+    gap: 1.5rem;
+  }
+
+  .timer-section {
+    padding: 2rem 1.25rem;
+  }
+
+  .timer-display {
+    font-size: 4.5rem;
+  }
+
+  .progress-container {
+    width: 200px;
+    height: 200px;
+  }
+
+  .logo {
+    font-size: 1.5rem;
+  }
+
+  .mode-buttons {
+    gap: 0.5rem;
+  }
+
+  .btn-mode {
+    font-size: 0.7rem;
+    padding: 0.5rem 0.8rem;
+  }
+}
+
+/* Mobile phones */
+@media (max-width: 420px) {
+  html {
+    font-size: 14px;
+  }
+
+  .dashboard {
+    padding: 1rem 0.75rem;
+    gap: 1.25rem;
+  }
+
+  .timer-section {
+    padding: 1.5rem 1rem;
+    gap: 1.25rem;
+  }
+
+  .timer-display {
+    font-size: 3.5rem;
+  }
+
+  .progress-container {
+    width: 160px;
+    height: 160px;
+  }
+
+  .input-row {
+    flex-direction: column;
+  }
+
+  .subject-select,
+  .priority-select {
+    min-width: unset;
+  }
+
+  .donut-wrapper {
+    justify-content: center;
+  }
+
+  .analytics-row {
+    flex-direction: column;
+  }
+
+  .control-buttons {
+    gap: 0.5rem;
+  }
+
+  .btn {
+    font-size: 0.75rem;
+    padding: 0.5rem 0.8rem;
+  }
+
+  .task-item {
+    padding: 0.6rem 0.75rem;
+    gap: 0.5rem;
+  }
+
+  .task-badge {
+    font-size: 0.6rem;
+    padding: 0.15rem 0.4rem;
+  }
+
+  .task-text {
+    font-size: 0.75rem;
+  }
+}

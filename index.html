@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Promdoro — A distraction-free Pomodoro timer and daily task tracker built for JEE Main & Advanced students to manage rigorous study schedules.">
+  <title>Promdoro — JEE Study Timer & Task Tracker</title>
+
+  <!-- Theme color for mobile browsers -->
+  <meta name="theme-color" content="#0a0e14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <!-- Open Graph / Social sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Promdoro — JEE Study Timer & Task Tracker">
+  <meta property="og:description" content="A distraction-free Pomodoro timer and daily task tracker built for JEE Main & Advanced students.">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Promdoro — JEE Study Timer">
+
+  <!-- Inline SVG favicon — no external file needed -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%230a0e14'/><text x='50' y='72' text-anchor='middle' font-size='60' font-family='monospace' fill='%2300ff9c'>P</text></svg>">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ─── Scanline overlay for CRT/terminal effect ─── -->
+  <div class="scanline-overlay" aria-hidden="true"></div>
+
+  <main class="dashboard">
+
+    <!-- ─── Header ─── -->
+    <header class="header">
+      <h1 class="logo">
+        <span class="logo-bracket">[</span>
+        <span class="logo-text">promdoro</span>
+        <span class="logo-bracket">]</span>
+      </h1>
+      <p class="tagline">// JEE Study Session Manager</p>
+    </header>
+
+    <!-- ─── Timer Section ─── -->
+    <section class="timer-section" aria-label="Pomodoro Timer">
+
+      <!-- Status indicator -->
+      <div class="timer-status" id="timer-status">
+        <span class="status-dot" id="status-dot"></span>
+        <span class="status-label" id="status-label">IDLE</span>
+      </div>
+
+      <!-- Timer display -->
+      <div class="timer-display" id="timer-display" role="timer" aria-live="polite" aria-atomic="true">
+        <span class="timer-minutes" id="timer-minutes">50</span>
+        <span class="timer-colon">:</span>
+        <span class="timer-seconds" id="timer-seconds">00</span>
+      </div>
+
+      <!-- Progress ring -->
+      <div class="progress-container" aria-hidden="true">
+        <svg class="progress-ring" viewBox="0 0 260 260">
+          <circle class="progress-ring__bg" cx="130" cy="130" r="120" />
+          <circle class="progress-ring__fill" id="progress-fill" cx="130" cy="130" r="120" />
+        </svg>
+      </div>
+
+      <!-- Mode selectors -->
+      <div class="mode-buttons">
+        <button class="btn btn-mode active" id="btn-study" data-duration="3000" aria-pressed="true">
+          <span class="btn-icon">📖</span>
+          50-min Study Block
+        </button>
+        <button class="btn btn-mode" id="btn-break" data-duration="600" aria-pressed="false">
+          <span class="btn-icon">☕</span>
+          10-min Break
+        </button>
+      </div>
+
+      <!-- Control buttons -->
+      <div class="control-buttons">
+        <button class="btn btn-primary" id="btn-start">
+          <span class="btn-icon">▶</span> Start
+        </button>
+        <button class="btn btn-secondary" id="btn-pause" disabled>
+          <span class="btn-icon">⏸</span> Pause
+        </button>
+        <button class="btn btn-danger" id="btn-reset">
+          <span class="btn-icon">↺</span> Reset
+        </button>
+      </div>
+
+      <!-- Session counter -->
+      <div class="session-counter">
+        <span class="session-label">Sessions today:</span>
+        <span class="session-count" id="session-count">0</span>
+      </div>
+
+      <!-- ── Focus tools bar ── -->
+      <div class="focus-tools">
+        <!-- Fullscreen toggle -->
+        <button class="btn btn-tool" id="btn-fullscreen" title="Toggle fullscreen (F)">
+          <span class="btn-icon">⛶</span> Fullscreen
+        </button>
+      </div>
+
+    </section>
+
+    <!-- ─── Task Section ─── -->
+    <section class="task-section" aria-label="Task Queue">
+
+      <h2 class="section-title">
+        <span class="title-prefix">$</span> Task Queue
+        <span class="task-count" id="task-count-badge">[0]</span>
+      </h2>
+
+      <!-- Task input form -->
+      <form class="task-form" id="task-form" autocomplete="off">
+        <div class="input-row">
+          <label for="task-input" class="sr-only">Add a study task</label>
+          <input
+            type="text"
+            class="task-input"
+            id="task-input"
+            placeholder="e.g., Solve HC Verma Chapter 3..."
+            maxlength="120"
+            required
+          >
+          <label for="subject-select" class="sr-only">Subject category</label>
+          <select class="subject-select" id="subject-select">
+            <option value="physics">⚛ Physics</option>
+            <option value="chemistry">🧪 Chemistry</option>
+            <option value="maths">∑ Maths</option>
+          </select>
+          <label for="priority-select" class="sr-only">Priority level</label>
+          <select class="priority-select" id="priority-select">
+            <option value="p2">🟡 P2</option>
+            <option value="p1">🔴 P1</option>
+            <option value="p3">🟢 P3</option>
+          </select>
+          <button type="submit" class="btn btn-add" id="btn-add-task">
+            <span class="btn-icon">+</span> Add
+          </button>
+        </div>
+      </form>
+
+      <!-- Task list -->
+      <ul class="task-list" id="task-list" role="list">
+        <!-- Tasks are injected here by JS -->
+      </ul>
+
+      <!-- Empty state -->
+      <div class="empty-state" id="empty-state">
+        <p class="empty-icon" aria-hidden="true">⌨</p>
+        <p>No tasks queued. Add one above to get started.</p>
+      </div>
+
+    </section>
+
+    <!-- ─── Analytics Section ─── -->
+    <section class="analytics-section" aria-label="Study Analytics">
+
+      <h2 class="section-title">
+        <span class="title-prefix">$</span> Analytics
+      </h2>
+
+      <!-- Subject time distribution donut -->
+      <div class="analytics-row">
+        <div class="analytics-card">
+          <h3 class="analytics-card-title">Subject Distribution</h3>
+          <div class="donut-wrapper">
+            <div class="donut-chart" id="donut-chart" aria-label="Subject time distribution chart">
+              <div class="donut-center">
+                <span class="donut-total" id="donut-total">0</span>
+                <span class="donut-label">sessions</span>
+              </div>
+            </div>
+            <div class="donut-legend" id="donut-legend">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Streak counter -->
+        <div class="analytics-card streak-card">
+          <h3 class="analytics-card-title">Study Streak</h3>
+          <div class="streak-display">
+            <span class="streak-fire" aria-hidden="true">🔥</span>
+            <span class="streak-number" id="streak-count">0</span>
+            <span class="streak-unit">days</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 30-day study heatmap -->
+      <div class="analytics-card">
+        <h3 class="analytics-card-title">Last 30 Days</h3>
+        <div class="heatmap-container">
+          <div class="heatmap-grid" id="heatmap-grid" role="img" aria-label="Study activity over the last 30 days">
+            <!-- 30 day cells populated by JS -->
+          </div>
+          <div class="heatmap-legend">
+            <span class="heatmap-legend-label">Less</span>
+            <span class="heatmap-cell" data-level="0"></span>
+            <span class="heatmap-cell" data-level="1"></span>
+            <span class="heatmap-cell" data-level="2"></span>
+            <span class="heatmap-cell" data-level="3"></span>
+            <span class="heatmap-cell" data-level="4"></span>
+            <span class="heatmap-legend-label">More</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ─── Footer ─── -->
+    <footer class="footer">
+      <p>promdoro v2.0 — built for JEE warriors 🚀</p>
+    </footer>
+
+  </main>
+
+  <!-- Notification sound (generated dynamically in JS via Web Audio API) -->
+  <script src="script.js"></script>
+</body>
+</html>
